@@ -92,10 +92,35 @@ import XCTest
 
 @available(iOS 17.0, tvOS 17.0, visionOS 1.0, macOS 14.0, *)
 public enum StudioAccessibilityAuditProfile {
-    /// 5 high-signal, low-noise audit checks validated at scale:
-    /// `.dynamicType`, `.elementDetection`, `.hitRegion`, `.sufficientElementDescription`, `.trait`.
+    /// High-signal, low-noise audit checks validated at scale.
     /// Deliberately excludes `.contrast` and `.textClipped` to avoid false-positive storms over
     /// dynamic media/glass backgrounds (covered deterministically by L1 Reduce Transparency snapshots).
+    /// Note: macOS XCTest's `XCUIAccessibilityAuditType` does not define `.dynamicType`, `.trait`, or `.textClipped`.
+    #if os(macOS)
+    public static let defaultDeNoised: XCUIAccessibilityAuditType = [
+        .elementDetection,
+        .hitRegion,
+        .sufficientElementDescription,
+    ]
+
+    /// Strict profile for static forms, settings, and list screens (adds `.parentChild`, `.action`).
+    public static let strict: XCUIAccessibilityAuditType = [
+        .elementDetection,
+        .hitRegion,
+        .sufficientElementDescription,
+        .parentChild,
+        .action,
+    ]
+
+    /// Media canvas / glass overlay profile (structural checks, omitting `.contrast`).
+    public static let mediaCanvas: XCUIAccessibilityAuditType = [
+        .elementDetection,
+        .hitRegion,
+        .sufficientElementDescription,
+        .parentChild,
+        .action,
+    ]
+    #else
     public static let defaultDeNoised: XCUIAccessibilityAuditType = [
         .dynamicType,
         .elementDetection,
@@ -126,6 +151,7 @@ public enum StudioAccessibilityAuditProfile {
         .parentChild,
         .action,
     ]
+    #endif
 }
 
 @available(iOS 17.0, tvOS 17.0, visionOS 1.0, macOS 14.0, *)

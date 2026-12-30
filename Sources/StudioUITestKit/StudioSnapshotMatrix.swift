@@ -222,11 +222,12 @@ public struct StudioSnapshotEnvironmentModifier: ViewModifier {
     }
 
     public func body(content: Content) -> some View {
+        // Note: `\.accessibilityReduceTransparency` and `\.colorSchemeContrast` are read-only
+        // EnvironmentValues key paths in SwiftUI; those traits are injected at the host level via
+        // `StudioSnapshotCase.uiTraitCollection` (UIKit) or `NSAppearance` (AppKit).
         content
             .environment(\.colorScheme, spec.colorScheme)
             .environment(\.dynamicTypeSize, spec.dynamicTypeSize)
-            .environment(\.accessibilityReduceTransparency, spec.reduceTransparency)
-            .environment(\.colorSchemeContrast, spec.increasedContrast ? .increased : .standard)
             .transaction { transaction in
                 transaction.disablesAnimations = true
             }
